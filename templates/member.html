@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ member.full_name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #e0e0e0; min-height: 100vh;
+        }
+        .container { max-width: 900px; margin: 0 auto; padding: 30px; }
+        .back-link { color: #667eea; text-decoration: none; }
+        .back-link:hover { text-decoration: underline; }
+        .profile-header {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px; padding: 30px;
+            margin: 20px 0; text-align: center;
+        }
+        .profile-header h1 { font-size: 2em; margin-bottom: 8px; }
+        .profile-header .group { color: #888; font-size: 1.1em; }
+        .total-points {
+            font-size: 3em; font-weight: 700; margin-top: 15px;
+            background: linear-gradient(90deg, #2ed573, #7bed9f);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .total-label { color: #888; margin-top: 5px; }
+        .event-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px; padding: 20px; margin-bottom: 12px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .event-info h3 { font-size: 1.05em; margin-bottom: 6px; }
+        .event-meta { color: #888; font-size: 0.85em; }
+        .event-meta span { margin-right: 15px; }
+        .event-pts { font-size: 1.4em; font-weight: 700; color: #2ed573; }
+        .btn-danger {
+            background: rgba(255,71,87,0.2); color: #ff4757;
+            border: 1px solid rgba(255,71,87,0.3);
+            padding: 6px 14px; border-radius: 8px;
+            text-decoration: none; margin-left: 10px; font-size: 0.8em;
+        }
+        .empty { text-align: center; color: #666; padding: 40px; }
+        .type-badge {
+            display: inline-block; padding: 3px 10px;
+            border-radius: 12px; font-size: 0.8em; font-weight: 600;
+        }
+        .type-debate { background: rgba(102,126,234,0.2); color: #667eea; }
+        .type-conference { background: rgba(46,213,115,0.2); color: #2ed573; }
+        .type-tournament { background: rgba(255,165,2,0.2); color: #ffa502; }
+        .type-seminar { background: rgba(255,71,87,0.2); color: #ff4757; }
+        .type-other { background: rgba(255,255,255,0.1); color: #aaa; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a href="/" class="back-link">← Назад к рейтингу</a>
+    <div class="profile-header">
+        <h1>{{ member.full_name }}</h1>
+        <div class="group">{{ member.group_name or 'Группа не указана' }}</div>
+        {% if member.phone %}<div class="group">📱 {{ member.phone }}</div>{% endif %}
+        <div class="total-points">{{ total }}</div>
+        <div class="total-label">баллов за {{ events|length }} мероприятий</div>
+    </div>
+    <h2 style="margin-bottom:20px;">📋 История мероприятий</h2>
+    {% for e in events %}
+    <div class="event-card">
+        <div class="event-info">
+            <h3>{{ e.event_name }}</h3>
+            <div class="event-meta">
+                <span class="type-badge type-{{ e.event_type }}">{{ e.event_type }}</span>
+                <span>👤 {{ e.role }}</span>
+                <span>📅 {{ e.date or '—' }}</span>
+                <span>📆 {{ e.semester }}</span>
+                {% if e.notes %}<span>💬 {{ e.notes }}</span>{% endif %}
+            </div>
+        </div>
+        <div style="display:flex; align-items:center;">
+            <span class="event-pts">+{{ e.points }}</span>
+            <a href="/delete_event/{{ e.id }}" class="btn-danger" onclick="return confirm('Удалить?')">✕</a>
+        </div>
+    </div>
+    {% endfor %}
+    {% if not events %}
+    <div class="empty">Пока нет записей 📝</div>
+    {% endif %}
+</div>
+</body>
+</html>
